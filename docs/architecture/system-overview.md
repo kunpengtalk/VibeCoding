@@ -83,15 +83,19 @@ template.json 与起始页面）。
 
 ## 6. 前端结构（VibeSkill/vibe-base-web）
 
-- `/`：VibeSkill 资产市场落地页
+路由表见 `VibeSkill/vibe-base-web/src/router/index.ts`，共 19 条（含 404 与兜底重定向）：
+
+- `/`：落地页（`Home.vue`）
 - `/marketplace`、`/skills/:id`：Agent Skills 市场与详情
 - `/templates`、`/templates/:id`：网站模板市场与详情
-- `/data`、`/data/:id`：Data APIs 市场与 Playground
-- `/pricing`、`/creators`、`/api-docs`
-- `/sources`、`/editor`、`/dashboard`、`/settings`：工作台
+- `/data`、`/data/:id`：Data APIs 市场与详情 / Playground
+- `/pricing`、`/creators`、`/api-docs`：定价、创作者、API 文档
 - `/account`：账户（概览、权益、订单、API Key、用量、偏好）
-- `/app/console/*`：原有控制台能力（积分、充值、会员、源码交付、AI 对话等）
-- `/auth/*`：登录 / 注册 / 验证码登录
+- `/login`、`/signup`、`/forgot-password`：登录 / 注册 / 重置密码
+- `/about`、`/terms`、`/privacy`：关于 / 服务条款 / 隐私政策（当前为 `Placeholder.vue` 占位视图）
+- `/404`：页面未找到；未匹配路径 `/:pathMatch(.*)*` 重定向至 `/404`
+
+旧路由 `/sources`、`/editor`、`/dashboard`、`/settings`、`/app/console/*`、`/auth/*` 已下线：账户能力收敛到 `/account`，认证入口为 `/login`、`/signup`、`/forgot-password`，API 文档为 `/api-docs`。
 
 ## 7. 运营后台（VibeAdmin）
 

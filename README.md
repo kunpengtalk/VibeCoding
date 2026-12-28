@@ -170,5 +170,5 @@ cd VibeAdmin/vibe-admin-web && npm install && pnpm dev        # :5173
 | 项目 | 许可证 |
 | --- | --- |
 | VibeSkill（用户端） | MIT |
-| VibeAdmin（后台） | MIT |
-| 本仓库 | MIT |
+| VibeAdmin（后台） | 商业源代码授权协议（VibeAdmin Commercial Source License，非开源；详见 VibeAdmin/LICENSE 与 VibeAdmin/README.md） |
+| 本仓库 | MIT（全文见根目录 LICENSE） |
