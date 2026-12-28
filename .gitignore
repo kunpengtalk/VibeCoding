@@ -43,20 +43,6 @@ deploy/prod/.env.*
 **/*.tsbuildinfo
 **/stats.html
 
-# Flutter
-**/VibeApp/.dart_tool/
-**/VibeApp/.flutter-plugins
-**/VibeApp/.flutter-plugins-dependencies
-**/VibeApp/.packages
-**/VibeApp/build/
-**/VibeApp/.pub-cache/
-**/VibeApp/ios/Pods/
-**/VibeApp/ios/.symlinks/
-**/VibeApp/android/.gradle/
-**/VibeApp/android/local.properties
-**/VibeApp/android/app/debug/
-**/VibeApp/android/app/profile/
-**/VibeApp/android/app/release/
 
 # Logs / temp
 *.log

@@ -42,6 +42,4 @@ dist
 
 # 文档与其它无关大目录（后端构建用不到）
 vibe-docs
-Vibe-Mp-H5
-VibeApp
 docs
