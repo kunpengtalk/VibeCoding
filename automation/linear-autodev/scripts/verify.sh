@@ -4,7 +4,7 @@
 # 默认（离线模式）：
 #   1. vibe_common 一致性检查（scripts/check_vibe_common_sync.sh）
 #   2. VibeSkill 后端离线单元测试（test_user_info_safe.py / test_llm_provider.py / test_market_data_providers.py）
-#   3. VibeAdmin 后端离线单元测试（test_llm_providers.py / test_marketplace_admin.py / test_beta_invite_admin.py）
+#   3. VibeAdmin 后端离线单元测试（test_llm_providers.py / test_marketplace_admin.py / test_beta_invite_admin.py / test_admin_captcha.py）
 #   4. VibeSkill 前端 type-check + build:prod
 #   5. VibeAdmin 前端 build
 #
@@ -90,6 +90,7 @@ if [ -n "$AD_PY" ] && [ -d "$REPO/VibeAdmin/vibe-admin" ]; then
   run_required "VibeAdmin 后端 test_llm_providers" "$REPO/VibeAdmin/vibe-admin" "$AD_PY" tests/test_llm_providers.py
   run_required "VibeAdmin 后端 test_marketplace_admin" "$REPO/VibeAdmin/vibe-admin" "$AD_PY" tests/test_marketplace_admin.py
   run_required "VibeAdmin 后端 test_beta_invite_admin" "$REPO/VibeAdmin/vibe-admin" "$AD_PY" tests/test_beta_invite_admin.py
+  run_required "VibeAdmin 后端 test_admin_captcha" "$REPO/VibeAdmin/vibe-admin" "$AD_PY" tests/test_admin_captcha.py
 else
   record_fail "VibeAdmin 后端离线测试（缺少 .venv/python 或目录）"
 fi

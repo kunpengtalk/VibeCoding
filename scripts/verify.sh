@@ -7,9 +7,9 @@
 #   2. VibeSkill 后端离线单测：tests/test_user_info_safe.py、tests/test_llm_provider.py、
 #      tests/test_market_data_providers.py
 #   3. VibeAdmin 后端离线单测：tests/test_llm_providers.py、tests/test_marketplace_admin.py、
-#      tests/test_beta_invite_admin.py
+#      tests/test_beta_invite_admin.py、tests/test_admin_captcha.py
 #   4. VibeSkill 前端：i18n 键一致性检查（npm run check:i18n）+ 单元测试（npm run test:unit）+ npm run type-check + npm run build:prod
-#   5. VibeAdmin 前端：pnpm test:marketplace + pnpm test:beta + pnpm build（无 pnpm 时 corepack pnpm）
+#   5. VibeAdmin 前端：pnpm test:marketplace + pnpm test:beta + pnpm test:auth + pnpm build（无 pnpm 时 corepack pnpm）
 #
 # 可选：
 #   --with-services   额外检查 docker、用 docker compose 启动 PostgreSQL(5433) + Redis(6379)，
@@ -41,9 +41,9 @@ VibeSkill monorepo 统一验证脚本
 离线检查步骤:
   1. bash scripts/check_vibe_common_sync.sh（vibe_common 一致性）
   2. VibeSkill 后端单测：tests/test_user_info_safe.py、tests/test_llm_provider.py、tests/test_market_data_providers.py
-  3. VibeAdmin 后端单测：tests/test_llm_providers.py、tests/test_marketplace_admin.py、tests/test_beta_invite_admin.py
+  3. VibeAdmin 后端单测：tests/test_llm_providers.py、tests/test_marketplace_admin.py、tests/test_beta_invite_admin.py、tests/test_admin_captcha.py
   4. VibeSkill 前端：i18n 键一致性检查（npm run check:i18n）+ 单元测试（npm run test:unit）+ npm run type-check + npm run build:prod
-  5. VibeAdmin 前端：pnpm test:marketplace + pnpm test:beta（Node 原生测试）+ pnpm build（无 pnpm 时 corepack pnpm）
+  5. VibeAdmin 前端：pnpm test:marketplace + pnpm test:beta + pnpm test:auth（Node 原生测试）+ pnpm build（无 pnpm 时 corepack pnpm）
 
 --with-services 额外步骤:
   - 检查 docker 可用性
@@ -184,6 +184,7 @@ else
   run_step "VibeAdmin 后端 test_llm_providers" "$AD_DIR" "$AD_PY" tests/test_llm_providers.py
   run_step "VibeAdmin 后端 test_marketplace_admin" "$AD_DIR" "$AD_PY" tests/test_marketplace_admin.py
   run_step "VibeAdmin 后端 test_beta_invite_admin" "$AD_DIR" "$AD_PY" tests/test_beta_invite_admin.py
+  run_step "VibeAdmin 后端 test_admin_captcha" "$AD_DIR" "$AD_PY" tests/test_admin_captcha.py
 fi
 
 # ---------- 4/5. 前端 ----------
@@ -210,10 +211,12 @@ else
     if command -v pnpm >/dev/null 2>&1; then
       run_step "VibeAdmin 前端 test:marketplace" "$AD_WEB" pnpm test:marketplace
       run_step "VibeAdmin 前端 test:beta" "$AD_WEB" pnpm test:beta
+      run_step "VibeAdmin 前端 test:auth" "$AD_WEB" pnpm test:auth
       run_step "VibeAdmin 前端 build" "$AD_WEB" pnpm build
     elif command -v corepack >/dev/null 2>&1; then
       run_step "VibeAdmin 前端 test:marketplace" "$AD_WEB" corepack pnpm test:marketplace
       run_step "VibeAdmin 前端 test:beta" "$AD_WEB" corepack pnpm test:beta
+      run_step "VibeAdmin 前端 test:auth" "$AD_WEB" corepack pnpm test:auth
       run_step "VibeAdmin 前端 build" "$AD_WEB" corepack pnpm build
     else
       record_fail "VibeAdmin 前端（未找到 pnpm/corepack）"
