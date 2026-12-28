@@ -159,7 +159,7 @@ bash scripts/verify.sh --help            # 查看参数、环境变量与检查�
 | VibeSkill i18n 键一致性 | `cd VibeSkill/vibe-base-web && npm run check:i18n`（即 `node scripts/check-i18n.mjs`） | 以 `en.ts` 为基准校验 zh/ja/ko/de/fr/ru 缺失键、多余键与 `{{var}}` 占位符一致性，不一致非 0 退出 |
 | VibeSkill 前端单元测试 | `cd VibeSkill/vibe-base-web && npm run test:unit`（Vitest + @vue/test-utils + jsdom） | 需先 `npm install`；离线运行、不访问后端/DB；缺少 node_modules 时与原前端逻辑一致 FAIL |
 | VibeSkill 前端 | `VibeSkill/vibe-base-web` 下 `npm run type-check`、`npm run build:prod` | 需先 `npm install` |
-| VibeAdmin 前端 | `VibeAdmin/vibe-admin-web` 下 `pnpm build`（无 pnpm 时 `corepack pnpm build`） | 需先 `pnpm install` |
+| VibeAdmin 前端 | `VibeAdmin/vibe-admin-web` 下 `pnpm test:marketplace`（Node 原生 `node --test` 跑市场运营页纯逻辑测试）、`pnpm build`（无 pnpm 时 `corepack pnpm`） | 需先 `pnpm install`；测试不依赖后端/网络 |
 | 中间件（仅 `--with-services`） | `docker compose -f docker-compose.middleware.yml up -d postgres redis` | 轮询等待 5433（PostgreSQL）/ 6379（Redis）就绪，最多约 60s |
 | 后端集成 / 冒烟（仅 `--with-services`） | `VibeSkill/vibe-base/.venv/bin/python tests/{smoke_test.py,test_marketplace_round2.py,test_marketplace_security.py}` | 任一失败记 FAIL |
 
