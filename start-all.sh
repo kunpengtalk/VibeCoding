@@ -62,6 +62,8 @@ ensure_service 5433 "PostgreSQL" "$LOG_DIR/postgres.log" \
   "docker start vibe-postgres >/dev/null 2>&1 || docker compose -f '$ROOT/docker-compose.middleware.yml' up -d postgres"
 ensure_service 6379 "Redis" "$LOG_DIR/redis.log" \
   "docker start vibe-admin-redis-1 >/dev/null 2>&1 || docker start vibe-redis >/dev/null 2>&1 || docker compose -f '$ROOT/docker-compose.middleware.yml' up -d redis"
+ensure_service 9000 "MinIO" "$LOG_DIR/minio.log" \
+  "docker start vibe-minio >/dev/null 2>&1 || docker compose -f '$ROOT/docker-compose.middleware.yml' up -d minio minio-init"
 
 echo
 echo "========== [2/4] 后端 API =========="
@@ -80,7 +82,7 @@ ensure_service 5175 "VibeSkill 前端" "$LOG_DIR/vibe-skill-fe.log" \
 
 echo
 echo "========== [4/4] 等待服务就绪 =========="
-wait_for 5433 "PostgreSQL"; wait_for 6379 "Redis"
+wait_for 5433 "PostgreSQL"; wait_for 6379 "Redis"; wait_for 9000 "MinIO"
 wait_for 8080 "VibeAdmin 后端"; wait_for 8081 "VibeSkill 后端"
 wait_for 5173 "VibeAdmin 前端"; wait_for 5175 "VibeSkill 前端"
 
@@ -94,4 +96,5 @@ printf "%-22s %-8s %s\n" "VibeAdmin 后端" "8080" "http://localhost:8080/   (AP
 printf "%-22s %-8s %s\n" "VibeSkill 后端" "8081" "http://localhost:8081/   (API 文档: /docs)"
 printf "%-22s %-8s %s\n" "PostgreSQL" "5433" "localhost:5433   库=vibe 用户=vibe"
 printf "%-22s %-8s %s\n" "Redis" "6379" "localhost:6379"
+printf "%-22s %-8s %s\n" "MinIO" "9000" "http://localhost:9000   控制台: http://localhost:9001"
 echo "============================================================"

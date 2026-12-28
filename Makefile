@@ -13,7 +13,7 @@ help:
 	@echo "  make check        - vibe_common 一致性检查"
 	@echo "  make smoke        - VibeSkill 冒烟测试 (需 PG/Redis + .venv)"
 	@echo "  make unit-safe    - /user/info 白名单单测 (无 DB)"
-	@echo "  make status       - 打印 docs/STATUS.md 头"
+	@echo "  make status       - 打印子模块与工作区状态"
 
 check:
 	@bash "$(SCRIPTS)/check_vibe_common_sync.sh"
@@ -35,4 +35,6 @@ health-hint:
 	@echo "VibeAdmin: curl -s http://127.0.0.1:8080/health"
 
 status:
-	@head -30 "$(ROOT)/docs/STATUS.md"
+	@git -C "$(ROOT)" submodule status
+	@echo "---- working tree ----"
+	@git -C "$(ROOT)" status --short
