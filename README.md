@@ -157,6 +157,7 @@ bash scripts/verify.sh --help            # 查看参数、环境变量与检查�
 | VibeSkill 后端离线单测 | `VibeSkill/vibe-base/.venv/bin/python tests/test_user_info_safe.py`、`tests/test_llm_provider.py` | 不依赖数据库；缺少 `.venv/bin/python` 时明确提示并 FAIL |
 | VibeAdmin 后端离线单测 | `VibeAdmin/vibe-admin/.venv/bin/python tests/test_llm_providers.py` | 不依赖数据库；缺少 `.venv/bin/python` 时明确提示并 FAIL |
 | VibeSkill i18n 键一致性 | `cd VibeSkill/vibe-base-web && npm run check:i18n`（即 `node scripts/check-i18n.mjs`） | 以 `en.ts` 为基准校验 zh/ja/ko/de/fr/ru 缺失键、多余键与 `{{var}}` 占位符一致性，不一致非 0 退出 |
+| VibeSkill 前端单元测试 | `cd VibeSkill/vibe-base-web && npm run test:unit`（Vitest + @vue/test-utils + jsdom） | 需先 `npm install`；离线运行、不访问后端/DB；缺少 node_modules 时与原前端逻辑一致 FAIL |
 | VibeSkill 前端 | `VibeSkill/vibe-base-web` 下 `npm run type-check`、`npm run build:prod` | 需先 `npm install` |
 | VibeAdmin 前端 | `VibeAdmin/vibe-admin-web` 下 `pnpm build`（无 pnpm 时 `corepack pnpm build`） | 需先 `pnpm install` |
 | 中间件（仅 `--with-services`） | `docker compose -f docker-compose.middleware.yml up -d postgres redis` | 轮询等待 5433（PostgreSQL）/ 6379（Redis）就绪，最多约 60s |
@@ -166,6 +167,7 @@ bash scripts/verify.sh --help            # 查看参数、环境变量与检查�
 - 默认离线模式下，服务集成步骤输出 `SKIP ...（需 --with-services）`。
 - 环境变量：`VERIFY_SKIP_FRONTEND=1` 跳过前端检查（记为 SKIP）；`REPO=<path>` 覆盖仓库根目录（默认按脚本相对路径推导）。
 - 前置依赖：`VibeSkill/vibe-base/.venv`（Python 3.13）、`VibeAdmin/vibe-admin/.venv`（Python 3.12）、两个前端的 `node_modules` 需事先就绪。
+- 前端 E2E（Playwright）**不在**默认 verify 中运行：需在 `VibeSkill/vibe-base-web` 下单独执行 `npm run test:e2e`（首次需 `npx playwright install chromium`）；E2E 全量 mock `/api/v1/**` 响应，不访问真实后端/支付/外部数据源。详见 `VibeSkill/vibe-base-web/TESTING.md`。
 
 ---
 

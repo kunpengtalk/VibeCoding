@@ -6,7 +6,7 @@
 #   1. vibe_common 一致性检查（bash scripts/check_vibe_common_sync.sh）
 #   2. VibeSkill 后端离线单测：tests/test_user_info_safe.py、tests/test_llm_provider.py
 #   3. VibeAdmin 后端离线单测：tests/test_llm_providers.py
-#   4. VibeSkill 前端：i18n 键一致性检查（npm run check:i18n）+ npm run type-check + npm run build:prod
+#   4. VibeSkill 前端：i18n 键一致性检查（npm run check:i18n）+ 单元测试（npm run test:unit）+ npm run type-check + npm run build:prod
 #   5. VibeAdmin 前端：pnpm build（无 pnpm 时 corepack pnpm build）
 #
 # 可选：
@@ -40,7 +40,7 @@ VibeSkill monorepo 统一验证脚本
   1. bash scripts/check_vibe_common_sync.sh（vibe_common 一致性）
   2. VibeSkill 后端单测：tests/test_user_info_safe.py、tests/test_llm_provider.py
   3. VibeAdmin 后端单测：tests/test_llm_providers.py
-  4. VibeSkill 前端：i18n 键一致性检查（npm run check:i18n）+ npm run type-check + npm run build:prod
+  4. VibeSkill 前端：i18n 键一致性检查（npm run check:i18n）+ 单元测试（npm run test:unit）+ npm run type-check + npm run build:prod
   5. VibeAdmin 前端：pnpm build（无 pnpm 时 corepack pnpm build）
 
 --with-services 额外步骤:
@@ -189,6 +189,7 @@ else
   if [ -d "$VS_WEB/node_modules" ]; then
     if command -v npm >/dev/null 2>&1; then
       run_step "VibeSkill i18n 键一致性检查" "$VS_WEB" npm run check:i18n
+      run_step "VibeSkill 前端单元测试" "$VS_WEB" npm run test:unit
       run_step "VibeSkill 前端 type-check" "$VS_WEB" npm run type-check
       run_step "VibeSkill 前端 build:prod" "$VS_WEB" npm run build:prod
     else
