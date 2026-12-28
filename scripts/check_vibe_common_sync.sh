@@ -3,7 +3,7 @@
 # 检查两份 vendored 的 vibe_common 是否同步一致。
 # --------------------------------------------------------------
 # vibe_common 分别 vendored 在：
-#   VibeBase/vibe-base/vibe_common
+#   VibeSkill/vibe-base/vibe_common
 #   VibeAdmin/vibe-admin/vibe_common
 # 它们指向同一个 PostgreSQL 数据库，表结构必须保持一致。
 # 本脚本 diff 两份目录（排除 __pycache__），不一致则以非零码退出。
@@ -17,7 +17,7 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-BASE_DIR="$ROOT/VibeBase/vibe-base/vibe_common"
+BASE_DIR="$ROOT/VibeSkill/vibe-base/vibe_common"
 ADMIN_DIR="$ROOT/VibeAdmin/vibe-admin/vibe_common"
 
 if [ ! -d "$BASE_DIR" ]; then

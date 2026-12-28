@@ -1,4 +1,4 @@
-# 生产环境 Docker Compose 编排（VibeAdmin + VibeBase + Redis + MinIO）
+# 生产环境 Docker Compose 编排（VibeAdmin + VibeSkill + Redis + MinIO）
 #
 # 架构：宝塔 Nginx (80/443, www.vibeadmin.cn) 反代到本编排容器；后端容器仅绑定 127.0.0.1，
 #       不对外暴露。容器经 host.docker.internal 连接服务器同机的宝塔 PostgreSQL。
@@ -97,7 +97,7 @@ services:
 
   vibebase-backend:
     build:
-      context: ../../VibeBase/vibe-base
+      context: ../../VibeSkill/vibe-base
       dockerfile: Dockerfile
     image: vibe-prod-base-backend:latest
     container_name: vibe-prod-base-backend
@@ -165,7 +165,7 @@ services:
 
   vibebase-web:
     build:
-      context: ../../VibeBase/vibe-base-web
+      context: ../../VibeSkill/vibe-base-web
       dockerfile: Dockerfile
     image: vibe-prod-base-web:latest
     container_name: vibe-prod-base-web

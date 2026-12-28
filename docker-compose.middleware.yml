@@ -1,7 +1,7 @@
 # 中间件：PostgreSQL(5433) + Redis(6379)
 #
 # 用途：
-#   - 两个后端（VibeBase / VibeAdmin）均使用 PostgreSQL（库 vibe / 用户
+#   - 两个后端（VibeSkill / VibeAdmin）均使用 PostgreSQL（库 vibe / 用户
 #     vibe / 密码 vibe）与 Redis，共享同一数据库实例。
 #   - VibeAdmin 早期曾使用 SQLite，现已迁移到复用 vibe_common 的 PostgreSQL。
 #

@@ -2,7 +2,7 @@
 # 用法: make help | make check | make smoke | make sync-common
 
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
-VIBE_BASE := $(ROOT)/VibeBase/vibe-base
+VIBE_BASE := $(ROOT)/VibeSkill/vibe-base
 SCRIPTS := $(ROOT)/scripts
 
 .PHONY: help check sync-common smoke unit-safe health-hint status
@@ -11,7 +11,7 @@ help:
 	@echo "Vibe monorepo targets:"
 	@echo "  make sync-common  - 同步 vibe_common Base → Admin 并校验"
 	@echo "  make check        - vibe_common 一致性检查"
-	@echo "  make smoke        - VibeBase 冒烟测试 (需 PG/Redis + .venv)"
+	@echo "  make smoke        - VibeSkill 冒烟测试 (需 PG/Redis + .venv)"
 	@echo "  make unit-safe    - /user/info 白名单单测 (无 DB)"
 	@echo "  make status       - 打印 docs/STATUS.md 头"
 
@@ -31,7 +31,7 @@ unit-safe:
 	@cd "$(VIBE_BASE)" && .venv/bin/python tests/test_user_info_safe.py
 
 health-hint:
-	@echo "VibeBase:  curl -s http://127.0.0.1:8081/health"
+	@echo "VibeSkill:  curl -s http://127.0.0.1:8081/health"
 	@echo "VibeAdmin: curl -s http://127.0.0.1:8080/health"
 
 status:

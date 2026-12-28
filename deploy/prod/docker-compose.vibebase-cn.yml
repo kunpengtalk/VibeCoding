@@ -3,13 +3,13 @@
 # 与 www.vibeadmin.cn 版(docker-compose.prod.yml)的区别：
 #   1. 自带容器化 PostgreSQL（不依赖宝塔 PG），经服务名 postgres 连接，更独立可迁移；
 #   2. 后端宿主端口改用 18080/18081，规避该共享服务器上已被占用的 8080(baymax)/8081(vibepay)；
-#   3. 前端容器端口 8090(VibeAdmin)/8091(VibeBase) 保持不变（服务器上空闲）。
+#   3. 前端容器端口 8090(VibeAdmin)/8091(VibeSkill) 保持不变（服务器上空闲）。
 #
 # 架构：宝塔 Nginx (80/443, vibebase.vibeadmin.cn) 反代到本编排容器；容器仅绑定 127.0.0.1。
-#   VibeBase 主站 → /           (vibebase-web  127.0.0.1:8091)
+#   VibeSkill 主站 → /           (vibebase-web  127.0.0.1:8091)
 #   VibeAdmin 后台 → /admin/     (vibeadmin-web 127.0.0.1:8090)
 #   admin API      → /admin/api/ (vibeadmin-backend 127.0.0.1:18080，宝塔剥掉 /admin 前缀)
-#   VibeBase API   → /api/       (vibebase-backend  127.0.0.1:18081)
+#   VibeSkill API   → /api/       (vibebase-backend  127.0.0.1:18081)
 #   H5             → /h5/        (宝塔直接托管静态)
 #   DOC 文档       → /docs/      (宝塔直接托管静态)
 #
@@ -25,6 +25,8 @@ services:
     restart: unless-stopped
     networks: [vibe-cn]
     environment:
+      # 容器时区固定为北京时间（镜像默认 UTC，发版重建后不会回退）
+      TZ: Asia/Shanghai
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: ${DB_NAME}
@@ -41,6 +43,8 @@ services:
     container_name: vibe-cn-redis
     restart: unless-stopped
     networks: [vibe-cn]
+    environment:
+      TZ: Asia/Shanghai
     volumes:
       - vibe_cn_redis:/data
     healthcheck:
@@ -55,6 +59,7 @@ services:
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
+      TZ: Asia/Shanghai
       MINIO_ROOT_USER: ${S3_ACCESS_KEY:-minioadmin}
       MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-minioadmin}
     networks: [vibe-cn]
@@ -94,6 +99,7 @@ services:
     ports:
       - "127.0.0.1:18080:8080"   # 宿主 18080 规避 8080 占用
     environment:
+      TZ: Asia/Shanghai
       ENVIRONMENT: production
       DATABASE_URL: postgresql+asyncpg://${DB_USER}:${DB_PASSWORD}@postgres:5432/${DB_NAME}
       REDIS_URL: redis://redis:6379/0
@@ -118,7 +124,7 @@ services:
 
   vibebase-backend:
     build:
-      context: ../../VibeBase/vibe-base
+      context: ../../VibeSkill/vibe-base
       dockerfile: Dockerfile
     image: vibe-cn-base-backend:latest
     container_name: vibe-cn-base-backend
@@ -127,6 +133,7 @@ services:
     ports:
       - "127.0.0.1:18081:8081"   # 宿主 18081 规避 8081 占用
     environment:
+      TZ: Asia/Shanghai
       ENVIRONMENT: production
       DATABASE_URL: postgresql+asyncpg://${DB_USER}:${DB_PASSWORD}@postgres:5432/${DB_NAME}
       REDIS_URL: redis://redis:6379/0
@@ -155,7 +162,7 @@ services:
       SMTP_PORT: ${SMTP_PORT:-465}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-VibeBase}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-VibeSkill}
       SMTP_USE_SSL: ${SMTP_USE_SSL:-true}
       EMAIL_CODE_EXPIRE_SECONDS: ${EMAIL_CODE_EXPIRE_SECONDS:-300}
       EMAIL_CODE_RESEND_SECONDS: ${EMAIL_CODE_RESEND_SECONDS:-60}
@@ -163,7 +170,7 @@ services:
       SMS_PROVIDER: ${SMS_PROVIDER:-}
       SMS_ACCESS_KEY_ID: ${SMS_ACCESS_KEY_ID:-}
       SMS_ACCESS_KEY_SECRET: ${SMS_ACCESS_KEY_SECRET:-}
-      SMS_SIGN_NAME: ${SMS_SIGN_NAME:-VibeBase}
+      SMS_SIGN_NAME: ${SMS_SIGN_NAME:-VibeSkill}
       SMS_TEMPLATE_CODE: ${SMS_TEMPLATE_CODE:-}
       SMS_REGION_ID: ${SMS_REGION_ID:-cn-hangzhou}
       SMS_CODE_EXPIRE_SECONDS: ${SMS_CODE_EXPIRE_SECONDS:-300}
@@ -196,6 +203,8 @@ services:
     container_name: vibe-cn-admin-web
     restart: unless-stopped
     networks: [vibe-cn]
+    environment:
+      TZ: Asia/Shanghai
     ports:
       - "127.0.0.1:8090:80"
     depends_on:
@@ -204,12 +213,14 @@ services:
 
   vibebase-web:
     build:
-      context: ../../VibeBase/vibe-base-web
+      context: ../../VibeSkill/vibe-base-web
       dockerfile: Dockerfile
     image: vibe-cn-base-web:latest
     container_name: vibe-cn-base-web
     restart: unless-stopped
     networks: [vibe-cn]
+    environment:
+      TZ: Asia/Shanghai
     ports:
       - "127.0.0.1:8091:80"
     depends_on:
