@@ -3,8 +3,8 @@
 #
 # 默认（离线模式）：
 #   1. vibe_common 一致性检查（scripts/check_vibe_common_sync.sh）
-#   2. VibeSkill 后端离线单元测试（test_user_info_safe.py / test_llm_provider.py）
-#   3. VibeAdmin 后端离线单元测试（test_llm_providers.py）
+#   2. VibeSkill 后端离线单元测试（test_user_info_safe.py / test_llm_provider.py / test_market_data_providers.py）
+#   3. VibeAdmin 后端离线单元测试（test_llm_providers.py / test_marketplace_admin.py）
 #   4. VibeSkill 前端 type-check + build:prod
 #   5. VibeAdmin 前端 build
 #
@@ -78,6 +78,7 @@ VS_PY="$REPO/VibeSkill/vibe-base/.venv/bin/python"
 if [ -n "$VS_PY" ] && [ -d "$REPO/VibeSkill/vibe-base" ]; then
   run_required "VibeSkill 后端 test_user_info_safe" "$REPO/VibeSkill/vibe-base" "$VS_PY" tests/test_user_info_safe.py
   run_required "VibeSkill 后端 test_llm_provider" "$REPO/VibeSkill/vibe-base" "$VS_PY" tests/test_llm_provider.py
+  run_required "VibeSkill 后端 test_market_data_providers" "$REPO/VibeSkill/vibe-base" "$VS_PY" tests/test_market_data_providers.py
 else
   record_fail "VibeSkill 后端离线测试（缺少 .venv/python 或目录）"
 fi
@@ -87,6 +88,7 @@ AD_PY="$REPO/VibeAdmin/vibe-admin/.venv/bin/python"
 [ -x "$AD_PY" ] || AD_PY="$(command -v python3 || true)"
 if [ -n "$AD_PY" ] && [ -d "$REPO/VibeAdmin/vibe-admin" ]; then
   run_required "VibeAdmin 后端 test_llm_providers" "$REPO/VibeAdmin/vibe-admin" "$AD_PY" tests/test_llm_providers.py
+  run_required "VibeAdmin 后端 test_marketplace_admin" "$REPO/VibeAdmin/vibe-admin" "$AD_PY" tests/test_marketplace_admin.py
 else
   record_fail "VibeAdmin 后端离线测试（缺少 .venv/python 或目录）"
 fi

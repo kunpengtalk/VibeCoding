@@ -155,7 +155,7 @@ bash scripts/verify.sh --help            # 查看参数、环境变量与检查�
 | --- | --- | --- |
 | vibe_common 一致性 | `bash scripts/check_vibe_common_sync.sh` | 对比 VibeSkill 与 VibeAdmin 两份 vendored `vibe_common` |
 | VibeSkill 后端离线单测 | `VibeSkill/vibe-base/.venv/bin/python tests/test_user_info_safe.py`、`tests/test_llm_provider.py`、`tests/test_market_data_providers.py` | 不依赖数据库（数据 provider 单测含离线 mock/fallback 与前端字段契约校验）；缺少 `.venv/bin/python` 时明确提示并 FAIL |
-| VibeAdmin 后端离线单测 | `VibeAdmin/vibe-admin/.venv/bin/python tests/test_llm_providers.py` | 不依赖数据库；缺少 `.venv/bin/python` 时明确提示并 FAIL |
+| VibeAdmin 后端离线单测 | `VibeAdmin/vibe-admin/.venv/bin/python tests/test_llm_providers.py`、`tests/test_marketplace_admin.py` | 不依赖数据库（市场运营后台接口测试用内存 SQLite + ASGI，覆盖 CRUD/权限/异常路径）；缺少 `.venv/bin/python` 时明确提示并 FAIL |
 | VibeSkill i18n 键一致性 | `cd VibeSkill/vibe-base-web && npm run check:i18n`（即 `node scripts/check-i18n.mjs`） | 以 `en.ts` 为基准校验 zh/ja/ko/de/fr/ru 缺失键、多余键与 `{{var}}` 占位符一致性，不一致非 0 退出 |
 | VibeSkill 前端单元测试 | `cd VibeSkill/vibe-base-web && npm run test:unit`（Vitest + @vue/test-utils + jsdom） | 需先 `npm install`；离线运行、不访问后端/DB；缺少 node_modules 时与原前端逻辑一致 FAIL |
 | VibeSkill 前端 | `VibeSkill/vibe-base-web` 下 `npm run type-check`、`npm run build:prod` | 需先 `npm install` |
