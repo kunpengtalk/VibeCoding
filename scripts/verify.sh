@@ -4,7 +4,8 @@
 #
 # 默认离线模式（等同 --offline）：
 #   1. vibe_common 一致性检查（bash scripts/check_vibe_common_sync.sh）
-#   2. VibeSkill 后端离线单测：tests/test_user_info_safe.py、tests/test_llm_provider.py
+#   2. VibeSkill 后端离线单测：tests/test_user_info_safe.py、tests/test_llm_provider.py、
+#      tests/test_market_data_providers.py
 #   3. VibeAdmin 后端离线单测：tests/test_llm_providers.py
 #   4. VibeSkill 前端：i18n 键一致性检查（npm run check:i18n）+ 单元测试（npm run test:unit）+ npm run type-check + npm run build:prod
 #   5. VibeAdmin 前端：pnpm build（无 pnpm 时 corepack pnpm build）
@@ -38,7 +39,7 @@ VibeSkill monorepo 统一验证脚本
 
 离线检查步骤:
   1. bash scripts/check_vibe_common_sync.sh（vibe_common 一致性）
-  2. VibeSkill 后端单测：tests/test_user_info_safe.py、tests/test_llm_provider.py
+  2. VibeSkill 后端单测：tests/test_user_info_safe.py、tests/test_llm_provider.py、tests/test_market_data_providers.py
   3. VibeAdmin 后端单测：tests/test_llm_providers.py
   4. VibeSkill 前端：i18n 键一致性检查（npm run check:i18n）+ 单元测试（npm run test:unit）+ npm run type-check + npm run build:prod
   5. VibeAdmin 前端：pnpm build（无 pnpm 时 corepack pnpm build）
@@ -171,6 +172,7 @@ if [ ! -x "$VS_PY" ]; then
 else
   run_step "VibeSkill 后端 test_user_info_safe" "$VS_DIR" "$VS_PY" tests/test_user_info_safe.py
   run_step "VibeSkill 后端 test_llm_provider" "$VS_DIR" "$VS_PY" tests/test_llm_provider.py
+  run_step "VibeSkill 后端 test_market_data_providers" "$VS_DIR" "$VS_PY" tests/test_market_data_providers.py
 fi
 
 # ---------- 3. VibeAdmin 后端离线单元测试 ----------
