@@ -95,20 +95,40 @@ docker run -p 80:80 vibeskill-web
 
 ---
 
-## 5. 常用命令
+## 5. 验证与常用命令
+
+统一验证入口（顶层仓库根目录，`scripts/verify.sh`）：
 
 ```bash
-# 后端测试（使用临时 DB）
+make verify                             # 等同 bash scripts/verify.sh（默认离线）
+bash scripts/verify.sh --offline        # 离线必需检查：vibe_common 同步 + 后端离线单测 + 前端 type-check/build
+bash scripts/verify.sh --with-services  # 额外启动中间件（PG 5433 / Redis 6379）并运行后端集成/冒烟测试
+bash scripts/verify.sh --help           # 查看参数、环境变量与检查范围
+```
+
+单步常用命令：
+
+```bash
+# vibe_common 一致性
+bash scripts/check_vibe_common_sync.sh
+
+# VibeSkill 后端离线单测（使用 .venv，无需 DB）
 cd VibeSkill/vibe-base
+.venv/bin/python tests/test_user_info_safe.py
+.venv/bin/python tests/test_llm_provider.py
+
+# VibeSkill 后端冒烟/集成测试（需先启动中间件 PostgreSQL 5433 + Redis 6379）
 .venv/bin/python tests/smoke_test.py
+.venv/bin/python tests/test_marketplace_round2.py
+.venv/bin/python tests/test_marketplace_security.py
+
+# VibeAdmin 后端离线单测（使用 .venv，无需 DB）
+cd VibeAdmin/vibe-admin
+.venv/bin/python tests/test_llm_providers.py
 
 # 前端构建
-cd VibeSkill/vibe-base-web
-npm run build:prod
-
-# 管理后台构建
-cd VibeAdmin/vibe-admin-web
-pnpm build
+cd VibeSkill/vibe-base-web && npm run type-check && npm run build:prod
+cd VibeAdmin/vibe-admin-web && pnpm build
 
 # Docker 一键重启
 docker compose -f docker-compose.middleware.yml down

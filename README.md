@@ -22,7 +22,7 @@ VibeSkill/
 │   └── vibe-admin-web/  # Vue 3 管理后台：市场运营、用户/订单/日志/权限
 ├── deploy/              # 生产 Docker / Nginx 部署脚本
 ├── docs/                # 架构与指南文档
-├── scripts/             # 通用脚本（vibe_common 一致性检查等）
+├── scripts/             # 通用脚本（统一验证 verify.sh、vibe_common 一致性检查等）
 ├── docker-compose.middleware.yml  # 本地中间件（PostgreSQL 5433 + Redis 6379）
 ├── docker-compose.vibebase.yml   # VibeSkill 容器化运行
 ├── Makefile             # 常用脚手架命令
@@ -135,6 +135,36 @@ cd VibeAdmin/vibe-admin-web && npm install && pnpm dev        # :5173
 ```
 
 后端首次启动会自动建表、灌入默认 AI 能力种子与完整市场种子数据（24 技能 / 24 模板 / 20 数据产品 / 4 来源 / 6 创作者）。
+
+---
+
+## 验证
+
+统一验证入口为顶层仓库的 `scripts/verify.sh`（仓库级独立脚本，不依赖 `automation/` 目录）：
+
+```bash
+make verify                              # 等同 bash scripts/verify.sh（默认离线模式）
+make verify-offline                      # 等同 bash scripts/verify.sh --offline
+make verify-services                     # 等同 bash scripts/verify.sh --with-services
+bash scripts/verify.sh --offline         # 离线必需检查，无需 PostgreSQL / Redis
+bash scripts/verify.sh --with-services   # 额外启动中间件并运行后端集成/冒烟测试
+bash scripts/verify.sh --help            # 查看参数、环境变量与检查范围
+```
+
+| 步骤 | 实际命令 | 说明 |
+| --- | --- | --- |
+| vibe_common 一致性 | `bash scripts/check_vibe_common_sync.sh` | 对比 VibeSkill 与 VibeAdmin 两份 vendored `vibe_common` |
+| VibeSkill 后端离线单测 | `VibeSkill/vibe-base/.venv/bin/python tests/test_user_info_safe.py`、`tests/test_llm_provider.py` | 不依赖数据库；缺少 `.venv/bin/python` 时明确提示并 FAIL |
+| VibeAdmin 后端离线单测 | `VibeAdmin/vibe-admin/.venv/bin/python tests/test_llm_providers.py` | 不依赖数据库；缺少 `.venv/bin/python` 时明确提示并 FAIL |
+| VibeSkill 前端 | `VibeSkill/vibe-base-web` 下 `npm run type-check`、`npm run build:prod` | 需先 `npm install` |
+| VibeAdmin 前端 | `VibeAdmin/vibe-admin-web` 下 `pnpm build`（无 pnpm 时 `corepack pnpm build`） | 需先 `pnpm install` |
+| 中间件（仅 `--with-services`） | `docker compose -f docker-compose.middleware.yml up -d postgres redis` | 轮询等待 5433（PostgreSQL）/ 6379（Redis）就绪，最多约 60s |
+| 后端集成 / 冒烟（仅 `--with-services`） | `VibeSkill/vibe-base/.venv/bin/python tests/{smoke_test.py,test_marketplace_round2.py,test_marketplace_security.py}` | 任一失败记 FAIL |
+
+- 每步输出 `[verify] PASS/FAIL/SKIP <名称>`，结束时打印包含 PASS / FAIL / SKIP 三段的 `verify summary`；任一必需步骤失败则退出码非 0。
+- 默认离线模式下，服务集成步骤输出 `SKIP ...（需 --with-services）`。
+- 环境变量：`VERIFY_SKIP_FRONTEND=1` 跳过前端检查（记为 SKIP）；`REPO=<path>` 覆盖仓库根目录（默认按脚本相对路径推导）。
+- 前置依赖：`VibeSkill/vibe-base/.venv`（Python 3.13）、`VibeAdmin/vibe-admin/.venv`（Python 3.12）、两个前端的 `node_modules` 需事先就绪。
 
 ---
 

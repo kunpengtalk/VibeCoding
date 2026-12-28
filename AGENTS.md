@@ -16,15 +16,29 @@ This repository is a multi-product workspace. Keep changes scoped to the relevan
 
 ## Build, Test, and Development Commands
 
-Use the commands inside each subproject; they are not run from repo root.
+统一验证入口位于顶层仓库根目录（`scripts/verify.sh`，默认离线模式无需中间件）：
 
 ```bash
-# VibeSkill backend
-cd VibeSkill/vibe-base
-python main.py        # http://localhost:8081
-.venv/bin/python tests/smoke_test.py
+# 顶层仓库根目录
+make verify                              # = bash scripts/verify.sh
+make verify-offline                      # = bash scripts/verify.sh --offline
+make verify-services                     # = bash scripts/verify.sh --with-services
+bash scripts/verify.sh --offline         # 离线必需检查：vibe_common 同步、后端离线单测、前端 type-check/build
+bash scripts/verify.sh --with-services   # 额外启动 PostgreSQL(5433) + Redis(6379) 并运行后端集成/冒烟测试
+bash scripts/verify.sh --help            # 查看参数与环境变量（VERIFY_SKIP_FRONTEND=1 / REPO=...）
+```
 
-# VibeSkill web frontend
+各子项目命令：
+
+```bash
+# VibeSkill backend（Python 3.13，.venv 位于 VibeSkill/vibe-base/.venv）
+cd VibeSkill/vibe-base
+python main.py                                  # http://localhost:8081
+.venv/bin/python tests/test_user_info_safe.py   # 离线单测（无 DB）
+.venv/bin/python tests/test_llm_provider.py     # 离线单测（无 DB）
+.venv/bin/python tests/smoke_test.py            # 冒烟测试（需 PG/Redis）
+
+# VibeSkill web frontend（npm）
 cd VibeSkill/vibe-base-web
 npm install
 npm run dev           # http://localhost:5175
@@ -32,11 +46,12 @@ npm run build:prod    # Vite production build
 npm run type-check    # vue-tsc
 npm run format        # Prettier
 
-# Admin backend
+# Admin backend（Python 3.12，.venv 位于 VibeAdmin/vibe-admin/.venv）
 cd VibeAdmin/vibe-admin
 python run_server.py
+.venv/bin/python tests/test_llm_providers.py    # 离线单测（无 DB）
 
-# Admin frontend
+# Admin frontend（pnpm；无 pnpm 时用 corepack pnpm）
 cd VibeAdmin/vibe-admin-web
 corepack enable && pnpm install
 pnpm dev              # http://localhost:5173
@@ -54,9 +69,11 @@ pnpm lint             # ESLint checks
 
 ## Testing Guidelines
 
-- `VibeSkill/vibe-base/tests/*.py`: FastAPI smoke / unit tests.
-- `VibeAdmin/vibe-admin/tests/*`: admin endpoint tests.
-- Frontend: use `npm run type-check` for type safety.
+- 统一验证入口（顶层仓库根目录）：`make verify` 或 `bash scripts/verify.sh --offline`（默认离线，无需 PostgreSQL/Redis）。
+- 需要 PostgreSQL(5433) + Redis(6379) 的后端集成/冒烟测试：`bash scripts/verify.sh --with-services`（脚本会通过 `docker compose -f docker-compose.middleware.yml up -d postgres redis` 启动中间件并等待端口就绪）。
+- `VibeSkill/vibe-base/tests/*.py`：FastAPI 冒烟 / 离线单元测试；离线单测直接 `.venv/bin/python tests/<name>.py`（后端虚拟环境在 `VibeSkill/vibe-base/.venv`，缺少时 verify 脚本会明确提示并 FAIL）。
+- `VibeAdmin/vibe-admin/tests/*.py`：管理后台离线单元测试；使用 `VibeAdmin/vibe-admin/.venv/bin/python tests/test_llm_providers.py`（`.venv/bin/pytest` 的 shebang 可能损坏，请用 `.venv/bin/python -m pytest` 或直接运行测试文件）。
+- 前端类型检查：`VibeSkill/vibe-base-web` 下 `npm run type-check`；构建：`npm run build:prod`；管理后台前端：`VibeAdmin/vibe-admin-web` 下 `pnpm build`（无 pnpm 时 `corepack pnpm build`）。
 
 Name tests with `<subject>.test.ts` or `<subject>_test.py`. Run tests from the subproject that owns the code.
 
